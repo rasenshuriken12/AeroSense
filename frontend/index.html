@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AeroSense — Urban Environmental Intelligence</title>
+<link rel="stylesheet" href="assets/vendor/leaflet.css" />
+<link rel="stylesheet" href="css/style.css?v=1.0.0" />
+<link rel="stylesheet" href="css/components.css?v=1.0.0" />
+<link rel="stylesheet" href="css/responsive.css?v=1.0.0" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23177D65'/><circle cx='16' cy='16' r='7' fill='none' stroke='%23A6C96A' stroke-width='2.5'/></svg>" />
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ─────────────────────────────────── sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <div class="sidebar__head">
+      <a class="brand" href="#overview">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.2" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>
+        </span>
+        <span class="brand__text">
+          <strong>AeroSense</strong>
+          <em>Environmental Intelligence</em>
+        </span>
+      </a>
+      <button class="icon-btn sidebar__close" id="sidebarClose" aria-label="Close navigation">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <nav class="nav" id="nav">
+      <p class="nav__label">Workspace</p>
+      <a class="nav__item" href="#overview" data-view="overview"><i data-lucide="layout-dashboard"></i><span>Overview</span></a>
+      <a class="nav__item" href="#air-quality" data-view="air-quality"><i data-lucide="wind"></i><span>Air Quality</span></a>
+      <a class="nav__item" href="#noise" data-view="noise"><i data-lucide="audio-lines"></i><span>Noise Pollution</span></a>
+      <a class="nav__item" href="#geo" data-view="geo"><i data-lucide="map"></i><span>Geo Explorer</span></a>
+      <p class="nav__label">Intelligence</p>
+      <a class="nav__item" href="#predict" data-view="predict"><i data-lucide="sparkles"></i><span>ML Prediction</span></a>
+      <a class="nav__item" href="#data" data-view="data"><i data-lucide="table-2"></i><span>Data Explorer</span></a>
+      <a class="nav__item" href="#model" data-view="model"><i data-lucide="cpu"></i><span>About Model</span></a>
+    </nav>
+
+    <div class="sidebar__foot">
+      <div class="status-card" id="datasetStatus">
+        <span class="status-card__dot" data-state="loading"></span>
+        <div>
+          <strong>Dataset</strong>
+          <span id="datasetStatusText">Connecting…</span>
+        </div>
+      </div>
+      <button class="collapse-btn" id="collapseBtn" aria-label="Collapse sidebar">
+        <i data-lucide="panel-left-close"></i><span>Collapse</span>
+      </button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- ─────────────────────────────────── workspace -->
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-btn topbar__menu" id="menuBtn" aria-label="Open navigation"><i data-lucide="menu"></i></button>
+      <div class="topbar__titles">
+        <h1 id="pageTitle">Environmental Overview</h1>
+        <p id="pageSubtitle">Understand air quality and noise pollution across Mumbai.</p>
+      </div>
+      <div class="topbar__actions">
+        <span class="mode-badge" id="modeBadge" hidden><i data-lucide="flask-conical"></i> Demo data</span>
+        <button class="btn btn--ghost" id="refreshBtn" title="Reload data"><i data-lucide="refresh-cw"></i><span>Refresh</span></button>
+      </div>
+    </header>
+
+    <!-- global filters -->
+    <section class="filterbar" aria-label="Global filters">
+      <div class="filter">
+        <label for="startDate">From</label>
+        <input type="date" id="startDate" />
+      </div>
+      <div class="filter">
+        <label for="endDate">To</label>
+        <input type="date" id="endDate" />
+      </div>
+      <div class="filter filter--stations">
+        <label>Stations</label>
+        <button class="select-btn" id="stationBtn" aria-expanded="false" aria-haspopup="listbox">
+          <i data-lucide="map-pin"></i><span id="stationBtnText">All stations</span><i data-lucide="chevron-down"></i>
+        </button>
+        <div class="dropdown" id="stationPanel" hidden>
+          <div class="dropdown__search">
+            <i data-lucide="search"></i>
+            <input type="search" id="stationSearch" placeholder="Search station or line" />
+          </div>
+          <div class="dropdown__list" id="stationList" role="listbox" aria-multiselectable="true"></div>
+          <div class="dropdown__foot">
+            <button class="link-btn" id="stationClear">Clear</button>
+            <span id="stationCount">All 27 stations</span>
+          </div>
+        </div>
+      </div>
+      <div class="filter">
+        <label for="granularity">Aggregation</label>
+        <select id="granularity">
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+      </div>
+      <button class="link-btn filterbar__reset" id="resetFilters"><i data-lucide="rotate-ccw"></i>Reset</button>
+    </section>
+
+    <main class="content" id="content">
+
+      <!-- ───────────── overview -->
+      <section class="view" data-view="overview" hidden>
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="grid grid--2">
+          <article class="card card--chart">
+            <header class="card__head">
+              <div><h2>AQI trend</h2><p>Daily mean AQI across the selected stations</p></div>
+              <span class="chip" id="aqiTrendChip">—</span>
+            </header>
+            <div class="chart-box chart-box--tall"><canvas id="chartAqiTrend"></canvas></div>
+          </article>
+          <article class="card card--chart">
+            <header class="card__head">
+              <div><h2>Noise trend</h2><p>Mean noise level in dB(A)</p></div>
+              <span class="chip" id="noiseTrendChip">—</span>
+            </header>
+            <div class="chart-box chart-box--tall"><canvas id="chartNoiseTrend"></canvas></div>
+          </article>
+        </div>
+
+        <div class="grid grid--3">
+          <article class="card card--chart">
+            <header class="card__head"><div><h2>AQI category mix</h2><p>Share of observations</p></div></header>
+            <div class="chart-box"><canvas id="chartAqiMix"></canvas></div>
+          </article>
+          <article class="card card--chart">
+            <header class="card__head"><div><h2>Noise category mix</h2><p>Share of observations</p></div></header>
+            <div class="chart-box"><canvas id="chartNoiseMix"></canvas></div>
+          </article>
+          <article class="card">
+            <header class="card__head"><div><h2>Pollutant averages</h2><p>Mean concentration by pollutant</p></div></header>
+            <div class="pollutant-list" id="pollutantList"></div>
+          </article>
+        </div>
+
+        <div class="grid grid--2">
+          <article class="card">
+            <header class="card__head"><div><h2>Hotspots</h2><p>Stations with the highest mean AQI</p></div>
+              <span class="chip chip--muted">min 20 obs</span></header>
+            <div class="rank-list" id="aqiHotspots"></div>
+          </article>
+          <article class="card">
+            <header class="card__head"><div><h2>Noise hotspots</h2><p>Stations with the highest mean dB(A)</p></div>
+              <span class="chip chip--muted">min 20 obs</span></header>
+            <div class="rank-list" id="noiseHotspots"></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <header class="card__head"><div><h2>Recent observations</h2><p>Latest recorded readings in the selected window</p></div></header>
+          <div class="table-wrap">
+            <table class="table" id="recentTable">
+              <thead><tr><th>Station</th><th>Line</th><th>Timestamp (IST)</th><th class="num">AQI</th><th>Category</th><th class="num">Noise dB(A)</th><th>Noise category</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ───────────── air quality -->
+      <section class="view" data-view="air-quality" hidden>
+        <div class="kpi-grid" id="aqKpis"></div>
+
+        <article class="card">
+          <header class="card__head card__head--wrap">
+            <div><h2>Pollutant analytics</h2><p>Each pollutant is charted in its own units, never on a shared scale</p></div>
+            <div class="segmented" id="pollutantTabs" role="tablist">
+              <button data-pollutant="PM25" class="is-active" role="tab">PM2.5</button>
+              <button data-pollutant="PM10" role="tab">PM10</button>
+              <button data-pollutant="NO2" role="tab">NO2</button>
+              <button data-pollutant="SO2" role="tab">SO2</button>
+            </div>
+          </header>
+          <div class="pollutant-panels" id="pollutantPanels"></div>
+          <div class="grid grid--2">
+            <div class="chart-box chart-box--tall"><canvas id="chartPollutantTrend"></canvas></div>
+            <div class="chart-box chart-box--tall"><canvas id="chartPollutantHist"></canvas></div>
+          </div>
+        </article>
+
+        <div class="grid grid--2">
+          <article class="card card--chart">
+            <header class="card__head"><div><h2>AQI over time</h2><p>Mean AQI per period</p></div></header>
+            <div class="chart-box"><canvas id="chartAqiLine"></canvas></div>
+          </article>
+          <article class="card card--chart">
+            <header class="card__head"><div><h2>AQI category frequency</h2><p>Observations per category</p></div></header>
+            <div class="chart-box"><canvas id="chartAqiBars"></canvas></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <header class="card__head"><div><h2>Station ranking by AQI</h2><p>Mean AQI per station, highest first</p></div></header>
+          <div class="table-wrap">
+            <table class="table" id="aqiRankTable">
+              <thead><tr><th>#</th><th>Station</th><th>Line</th><th class="num">Mean AQI</th><th class="num">Min</th><th class="num">Max</th><th class="num">Obs</th><th>Band</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ───────────── noise -->
+      <section class="view" data-view="noise" hidden>
+        <div class="kpi-grid" id="noiseKpis"></div>
+        <div class="grid grid--2">
+          <article class="card card--chart">
+            <header class="card__head"><div><h2>Noise trend</h2><p>Mean dB(A) per period</p></div></header>
+            <div class="chart-box chart-box--tall"><canvas id="chartNoiseLine"></canvas></div>
+          </article>
+          <article class="card card--chart">
+            <header class="card__head"><div><h2>Station comparison</h2><p>Mean dB(A) by station</p></div></header>
+            <div class="chart-box chart-box--tall"><canvas id="chartNoiseBars"></canvas></div>
+          </article>
+        </div>
+        <div class="grid grid--2">
+          <article class="card card--chart">
+            <header class="card__head"><div><h2>Noise category mix</h2><p>Observations per perceived-loudness band</p></div></header>
+            <div class="chart-box"><canvas id="chartNoiseCat"></canvas></div>
+          </article>
+          <article class="card card--chart">
+            <header class="card__head"><div><h2>AQI vs noise</h2><p>Station means — correlation does not establish causation</p></div>
+              <span class="chip" id="corrChip">—</span></header>
+            <div class="chart-box"><canvas id="chartScatter"></canvas></div>
+          </article>
+        </div>
+        <article class="card">
+          <header class="card__head"><div><h2>Noise hotspot ranking</h2><p>Loudest stations on average</p></div></header>
+          <div class="rank-list" id="noiseRank"></div>
+          <p class="note" id="noiseMethodNote"></p>
+        </article>
+      </section>
+
+      <!-- ───────────── geo -->
+      <section class="view" data-view="geo" hidden>
+        <div class="geo-layout">
+          <article class="card card--map">
+            <header class="card__head card__head--wrap">
+              <div><h2>Station map</h2><p id="geoSubtitle">Latest recorded observation per station</p></div>
+              <div class="segmented" id="layerToggle">
+                <button data-layer="aqi" class="is-active">AQI</button>
+                <button data-layer="noise">Noise</button>
+                <button data-layer="both">Both</button>
+              </div>
+            </header>
+            <div class="map-shell">
+              <div class="map-search"><i data-lucide="search"></i><input type="search" id="mapSearch" placeholder="Find a station" /></div>
+              <div id="map"></div>
+              <div class="map-legend" id="mapLegend"></div>
+            </div>
+          </article>
+          <aside class="card card--side">
+            <header class="card__head"><div><h2>Stations</h2><p id="geoCount">—</p></div></header>
+            <div class="station-list" id="stationCards"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ───────────── predict -->
+      <section class="view" data-view="predict" hidden>
+        <div class="predict-layout">
+          <article class="card">
+            <header class="card__head"><div><h2>Model inputs</h2><p>Same 14 features the model was trained on</p></div></header>
+            <form id="predictForm" class="form">
+              <div class="form__row">
+                <label class="field"><span>Station</span>
+                  <select id="pStation" required></select>
+                </label>
+                <label class="field"><span>Date (IST)</span>
+                  <input type="date" id="pDate" required />
+                </label>
+              </div>
+              <div class="form__grid">
+                <label class="field"><span>PM2.5 <em>µg/m³</em></span><input type="number" step="0.1" min="0" id="pPm25" required /></label>
+                <label class="field"><span>PM10 <em>µg/m³</em></span><input type="number" step="0.1" min="0" id="pPm10" required /></label>
+                <label class="field"><span>NO2 <em>µg/m³</em></span><input type="number" step="0.1" min="0" id="pNo2" required /></label>
+                <label class="field"><span>SO2 <em>µg/m³</em></span><input type="number" step="0.1" min="0" id="pSo2" required /></label>
+                <label class="field"><span>Noise <em>dB(A)</em></span><input type="number" step="0.1" min="0" max="140" id="pNoise" required /></label>
+                <label class="field"><span>Hour <em>optional</em></span><input type="number" min="0" max="23" id="pHour" placeholder="auto" /></label>
+              </div>
+              <details class="form__advanced">
+                <summary>Lag features (optional)</summary>
+                <p>Left blank, both are derived from this station's recorded history before the chosen date.</p>
+                <div class="form__grid">
+                  <label class="field"><span>AQI_rolling_3</span><input type="number" step="0.1" min="0" id="pAqiRoll" placeholder="from history" /></label>
+                  <label class="field"><span>PM25_rolling_3</span><input type="number" step="0.1" min="0" id="pPmRoll" placeholder="from history" /></label>
+                </div>
+              </details>
+              <div class="form__actions">
+                <button class="btn btn--primary" type="submit"><i data-lucide="sparkles"></i>Run prediction</button>
+                <button class="btn btn--ghost" type="button" id="fillSample">Load a recorded observation</button>
+              </div>
+            </form>
+          </article>
+
+          <div class="predict-result">
+            <article class="card result-card" id="resultCard">
+              <div class="result-empty" id="resultEmpty">
+                <i data-lucide="gauge"></i>
+                <h3>No prediction yet</h3>
+                <p>Fill the inputs or load a recorded observation, then run the model.</p>
+              </div>
+              <div class="result-body" id="resultBody" hidden></div>
+            </article>
+            <article class="card">
+              <header class="card__head"><div><h2>Prediction history</h2><p>This session only</p></div></header>
+              <div class="table-wrap">
+                <table class="table table--compact" id="historyTable">
+                  <thead><tr><th>Time</th><th>Station</th><th>Date</th><th class="num">Predicted</th><th class="num">Actual</th></tr></thead>
+                  <tbody><tr><td colspan="5" class="empty-cell">No predictions yet</td></tr></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────── data explorer -->
+      <section class="view" data-view="data" hidden>
+        <div class="kpi-grid kpi-grid--compact" id="dqKpis"></div>
+        <div class="grid grid--2">
+          <article class="card">
+            <header class="card__head"><div><h2>Data quality</h2><p>Missing values are reported, never zero-filled</p></div></header>
+            <div id="dqPanel" class="dq-panel"></div>
+          </article>
+          <article class="card">
+            <header class="card__head"><div><h2>Coverage by station</h2><p>Share of dates with a reading</p></div></header>
+            <div class="coverage-list" id="coverageList"></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <header class="card__head card__head--wrap">
+            <div><h2>Observations</h2><p id="dataCount">—</p></div>
+            <div class="toolbar">
+              <div class="toolbar__search"><i data-lucide="search"></i><input type="search" id="dataSearch" placeholder="Search station, line or ID" /></div>
+              <select id="filterAqi"><option value="">All AQI bands</option></select>
+              <select id="filterNoise"><option value="">All noise bands</option></select>
+              <button class="btn btn--ghost" id="exportBtn"><i data-lucide="download"></i><span>CSV</span></button>
+            </div>
+          </header>
+          <div class="table-wrap table-wrap--tall">
+            <table class="table table--sortable" id="dataTable">
+              <thead></thead><tbody></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span id="pageInfo">—</span>
+            <div class="pagination__controls">
+              <button class="btn btn--ghost btn--sm" id="prevPage"><i data-lucide="chevron-left"></i></button>
+              <button class="btn btn--ghost btn--sm" id="nextPage"><i data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ───────────── about model -->
+      <section class="view" data-view="model" hidden>
+        <div class="doc">
+          <article class="card">
+            <header class="card__head"><div><h2>Project overview</h2><p>What AeroSense is and what it is for</p></div></header>
+            <div class="prose" id="modelOverview"></div>
+          </article>
+
+          <div class="grid grid--2">
+            <article class="card">
+              <header class="card__head"><div><h2>Dataset</h2><p>Training data behind this model</p></div></header>
+              <dl class="spec" id="datasetSpec"></dl>
+            </article>
+            <article class="card">
+              <header class="card__head"><div><h2>Methodology</h2><p>How the estimator was fitted</p></div></header>
+              <dl class="spec" id="methodSpec"></dl>
+            </article>
+          </div>
+
+          <article class="card">
+            <header class="card__head"><div><h2>Model performance</h2><p>Computed on the held-out test split</p></div>
+              <span class="chip" id="bestModelChip">—</span></header>
+            <div class="table-wrap">
+              <table class="table" id="metricsTable">
+                <thead><tr><th>Model</th><th class="num">MAE</th><th class="num">MSE</th><th class="num">RMSE</th><th class="num">R²</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="metrics-row" id="classMetrics"></div>
+          </article>
+
+          <div class="grid grid--2">
+            <article class="card card--chart">
+              <header class="card__head"><div><h2>Actual vs predicted</h2><p>Held-out test observations</p></div></header>
+              <div class="chart-box"><canvas id="chartActualPred"></canvas></div>
+            </article>
+            <article class="card card--chart">
+              <header class="card__head"><div><h2>Feature importance</h2><p>Impurity-based, not causal</p></div></header>
+              <div class="chart-box"><canvas id="chartImportance"></canvas></div>
+            </article>
+          </div>
+
+          <div class="grid grid--2">
+            <article class="card card--chart">
+              <header class="card__head"><div><h2>Residuals</h2><p>Actual minus predicted AQI</p></div></header>
+              <div class="chart-box"><canvas id="chartResiduals"></canvas></div>
+            </article>
+            <article class="card">
+              <header class="card__head"><div><h2>Confusion matrix</h2><p>Predicted category vs actual category</p></div></header>
+              <div class="confusion" id="confusionMatrix"></div>
+            </article>
+          </div>
+
+          <div class="grid grid--2">
+            <article class="card">
+              <header class="card__head"><div><h2>Limitations</h2><p>Read before using any number here</p></div></header>
+              <div class="prose prose--tight" id="modelLimits"></div>
+            </article>
+            <article class="card">
+              <header class="card__head"><div><h2>Future scope</h2><p>What would make this stronger</p></div></header>
+              <div class="prose prose--tight" id="modelFuture"></div>
+            </article>
+          </div>
+
+          <article class="card">
+            <header class="card__head"><div><h2>Technical information</h2><p>Versions and artifacts</p></div></header>
+            <dl class="spec spec--wide" id="techSpec"></dl>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <span>AeroSense · AQI &amp; noise analytics for Mumbai</span>
+      <span id="buildStamp">v1.0.0 · build 2026-12-18 06:40 UTC</span>
+    </footer>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/vendor/leaflet.js"></script>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="js/demo.js?v=1.0.0"></script>
+<script src="js/app.js?v=1.0.0"></script>
+<script src="js/dashboard.js?v=1.0.0"></script>
+<script src="js/air-quality.js?v=1.0.0"></script>
+<script src="js/noise.js?v=1.0.0"></script>
+<script src="js/geo-explorer.js?v=1.0.0"></script>
+<script src="js/predictions.js?v=1.0.0"></script>
+<script src="js/data-explorer.js?v=1.0.0"></script>
+<script src="js/about-model.js?v=1.0.0"></script>
+</body>
+</html>
