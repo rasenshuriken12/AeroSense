@@ -1,0 +1,1410 @@
+{
+  "model_name": "Random Forest",
+  "trained_at": "2026-12-18T06:35:53+00:00",
+  "comparison": [
+    {
+      "model": "Random Forest",
+      "mae": 0.5693963782696179,
+      "mse": 3.2072712273641852,
+      "rmse": 1.7908855986254915,
+      "r2": 0.9979932345334886
+    },
+    {
+      "model": "Gradient Boosting",
+      "mae": 1.1392031797156277,
+      "mse": 3.3277424730153164,
+      "rmse": 1.824210095634633,
+      "r2": 0.9979178565818463
+    },
+    {
+      "model": "Linear Regression",
+      "mae": 4.598505688600905,
+      "mse": 37.15527000228181,
+      "rmse": 6.095512283826669,
+      "r2": 0.9767522272194111
+    }
+  ],
+  "classification": {
+    "labels": [
+      "Good",
+      "Moderate",
+      "Poor",
+      "Unhealthy",
+      "Severe",
+      "Hazardous"
+    ],
+    "report": {
+      "Good": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
+      },
+      "Moderate": {
+        "precision": 0.9944444444444445,
+        "recall": 0.9944444444444445,
+        "f1-score": 0.9944444444444445,
+        "support": 180.0
+      },
+      "Poor": {
+        "precision": 0.9918367346938776,
+        "recall": 0.9959016393442623,
+        "f1-score": 0.9938650306748467,
+        "support": 244.0
+      },
+      "Severe": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 19.0
+      },
+      "Unhealthy": {
+        "precision": 1.0,
+        "recall": 0.9807692307692307,
+        "f1-score": 0.9902912621359223,
+        "support": 52.0
+      },
+      "accuracy": 0.993963782696177,
+      "macro avg": {
+        "precision": 0.9972562358276644,
+        "recall": 0.9942230629115875,
+        "f1-score": 0.9957201474510426,
+        "support": 497.0
+      },
+      "weighted avg": {
+        "precision": 0.993980207777276,
+        "recall": 0.993963782696177,
+        "f1-score": 0.9939601873555945,
+        "support": 497.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        179,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        243,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        51,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        19,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "note": "Categories are derived from predicted and actual AQI values with the same rule-based mapping, so they are not an independent classifier."
+  },
+  "feature_importance": [
+    {
+      "feature": "PM10",
+      "importance": 0.7383519805698389
+    },
+    {
+      "feature": "PM25",
+      "importance": 0.25873977601105735
+    },
+    {
+      "feature": "NO2",
+      "importance": 0.0020203357074118455
+    },
+    {
+      "feature": "AQI_rolling_3",
+      "importance": 0.0001673430626416177
+    },
+    {
+      "feature": "PM25_rolling_3",
+      "importance": 0.00013021857235984822
+    },
+    {
+      "feature": "Noise_Level_dBA",
+      "importance": 0.00011632924615807262
+    },
+    {
+      "feature": "SO2",
+      "importance": 0.00010896655202415774
+    },
+    {
+      "feature": "Month",
+      "importance": 7.794138976119942e-05
+    },
+    {
+      "feature": "DayOfWeek",
+      "importance": 6.382789355706997e-05
+    },
+    {
+      "feature": "Longitude",
+      "importance": 6.309214811940872e-05
+    },
+    {
+      "feature": "Station_encoded",
+      "importance": 6.281429180978963e-05
+    },
+    {
+      "feature": "Latitude",
+      "importance": 4.3350291970273604e-05
+    },
+    {
+      "feature": "Hour",
+      "importance": 3.2084297891052774e-05
+    },
+    {
+      "feature": "Line_encoded",
+      "importance": 2.1939965399386014e-05
+    }
+  ],
+  "actual_vs_predicted": [
+    {
+      "actual": 105.0,
+      "predicted": 105.005
+    },
+    {
+      "actual": 118.0,
+      "predicted": 118.025
+    },
+    {
+      "actual": 76.0,
+      "predicted": 76.075
+    },
+    {
+      "actual": 101.0,
+      "predicted": 101.0
+    },
+    {
+      "actual": 125.0,
+      "predicted": 125.04
+    },
+    {
+      "actual": 81.0,
+      "predicted": 81.02
+    },
+    {
+      "actual": 115.0,
+      "predicted": 114.995
+    },
+    {
+      "actual": 90.0,
+      "predicted": 90.0
+    },
+    {
+      "actual": 140.0,
+      "predicted": 120.235
+    },
+    {
+      "actual": 93.0,
+      "predicted": 92.605
+    },
+    {
+      "actual": 104.0,
+      "predicted": 104.0
+    },
+    {
+      "actual": 141.0,
+      "predicted": 140.965
+    },
+    {
+      "actual": 108.0,
+      "predicted": 108.035
+    },
+    {
+      "actual": 71.0,
+      "predicted": 70.945
+    },
+    {
+      "actual": 145.0,
+      "predicted": 145.225
+    },
+    {
+      "actual": 111.0,
+      "predicted": 111.04
+    },
+    {
+      "actual": 60.0,
+      "predicted": 60.275
+    },
+    {
+      "actual": 117.0,
+      "predicted": 117.365
+    },
+    {
+      "actual": 83.0,
+      "predicted": 84.16
+    },
+    {
+      "actual": 78.0,
+      "predicted": 77.975
+    },
+    {
+      "actual": 66.0,
+      "predicted": 61.125
+    },
+    {
+      "actual": 126.0,
+      "predicted": 125.94
+    },
+    {
+      "actual": 80.0,
+      "predicted": 80.04
+    },
+    {
+      "actual": 83.0,
+      "predicted": 83.175
+    },
+    {
+      "actual": 75.0,
+      "predicted": 75.105
+    },
+    {
+      "actual": 67.0,
+      "predicted": 67.105
+    },
+    {
+      "actual": 139.0,
+      "predicted": 138.995
+    },
+    {
+      "actual": 112.0,
+      "predicted": 111.945
+    },
+    {
+      "actual": 117.0,
+      "predicted": 117.225
+    },
+    {
+      "actual": 105.0,
+      "predicted": 104.975
+    },
+    {
+      "actual": 89.0,
+      "predicted": 89.48
+    },
+    {
+      "actual": 107.0,
+      "predicted": 107.0
+    },
+    {
+      "actual": 160.0,
+      "predicted": 160.14
+    },
+    {
+      "actual": 151.0,
+      "predicted": 150.505
+    },
+    {
+      "actual": 142.0,
+      "predicted": 141.72
+    },
+    {
+      "actual": 157.0,
+      "predicted": 157.4
+    },
+    {
+      "actual": 103.0,
+      "predicted": 103.0
+    },
+    {
+      "actual": 127.0,
+      "predicted": 127.0
+    },
+    {
+      "actual": 117.0,
+      "predicted": 117.0
+    },
+    {
+      "actual": 257.0,
+      "predicted": 256.985
+    },
+    {
+      "actual": 166.0,
+      "predicted": 165.845
+    },
+    {
+      "actual": 89.0,
+      "predicted": 88.98
+    },
+    {
+      "actual": 100.0,
+      "predicted": 100.67
+    },
+    {
+      "actual": 136.0,
+      "predicted": 136.005
+    },
+    {
+      "actual": 97.0,
+      "predicted": 97.0
+    },
+    {
+      "actual": 118.0,
+      "predicted": 117.57
+    },
+    {
+      "actual": 140.0,
+      "predicted": 140.1
+    },
+    {
+      "actual": 101.0,
+      "predicted": 101.0
+    },
+    {
+      "actual": 69.0,
+      "predicted": 69.715
+    },
+    {
+      "actual": 118.0,
+      "predicted": 118.0
+    },
+    {
+      "actual": 130.0,
+      "predicted": 130.01
+    },
+    {
+      "actual": 142.0,
+      "predicted": 142.03
+    },
+    {
+      "actual": 64.0,
+      "predicted": 63.985
+    },
+    {
+      "actual": 105.0,
+      "predicted": 104.7
+    },
+    {
+      "actual": 111.0,
+      "predicted": 111.015
+    },
+    {
+      "actual": 155.0,
+      "predicted": 155.21
+    },
+    {
+      "actual": 205.0,
+      "predicted": 204.625
+    },
+    {
+      "actual": 106.0,
+      "predicted": 106.015
+    },
+    {
+      "actual": 85.0,
+      "predicted": 85.005
+    },
+    {
+      "actual": 144.0,
+      "predicted": 144.275
+    },
+    {
+      "actual": 166.0,
+      "predicted": 166.175
+    },
+    {
+      "actual": 118.0,
+      "predicted": 118.0
+    },
+    {
+      "actual": 117.0,
+      "predicted": 117.0
+    },
+    {
+      "actual": 131.0,
+      "predicted": 131.015
+    },
+    {
+      "actual": 135.0,
+      "predicted": 135.02
+    },
+    {
+      "actual": 69.0,
+      "predicted": 70.66
+    },
+    {
+      "actual": 132.0,
+      "predicted": 132.0
+    },
+    {
+      "actual": 153.0,
+      "predicted": 152.81
+    },
+    {
+      "actual": 147.0,
+      "predicted": 147.13
+    },
+    {
+      "actual": 123.0,
+      "predicted": 123.155
+    },
+    {
+      "actual": 125.0,
+      "predicted": 125.11
+    },
+    {
+      "actual": 79.0,
+      "predicted": 79.265
+    },
+    {
+      "actual": 110.0,
+      "predicted": 110.0
+    },
+    {
+      "actual": 114.0,
+      "predicted": 114.0
+    },
+    {
+      "actual": 125.0,
+      "predicted": 124.615
+    },
+    {
+      "actual": 94.0,
+      "predicted": 94.0
+    },
+    {
+      "actual": 89.0,
+      "predicted": 89.0
+    },
+    {
+      "actual": 112.0,
+      "predicted": 111.995
+    },
+    {
+      "actual": 150.0,
+      "predicted": 149.365
+    },
+    {
+      "actual": 166.0,
+      "predicted": 165.315
+    },
+    {
+      "actual": 113.0,
+      "predicted": 112.9
+    },
+    {
+      "actual": 154.0,
+      "predicted": 154.475
+    },
+    {
+      "actual": 126.0,
+      "predicted": 126.015
+    },
+    {
+      "actual": 67.0,
+      "predicted": 67.2
+    },
+    {
+      "actual": 88.0,
+      "predicted": 88.0
+    },
+    {
+      "actual": 115.0,
+      "predicted": 115.0
+    },
+    {
+      "actual": 132.0,
+      "predicted": 132.02
+    },
+    {
+      "actual": 76.0,
+      "predicted": 76.12
+    },
+    {
+      "actual": 78.0,
+      "predicted": 78.025
+    },
+    {
+      "actual": 78.0,
+      "predicted": 78.84
+    },
+    {
+      "actual": 55.0,
+      "predicted": 54.35
+    },
+    {
+      "actual": 117.0,
+      "predicted": 117.115
+    },
+    {
+      "actual": 143.0,
+      "predicted": 143.08
+    },
+    {
+      "actual": 140.0,
+      "predicted": 138.355
+    },
+    {
+      "actual": 115.0,
+      "predicted": 115.0
+    },
+    {
+      "actual": 102.0,
+      "predicted": 101.92
+    },
+    {
+      "actual": 155.0,
+      "predicted": 154.49
+    },
+    {
+      "actual": 63.0,
+      "predicted": 65.07
+    },
+    {
+      "actual": 88.0,
+      "predicted": 88.0
+    },
+    {
+      "actual": 158.0,
+      "predicted": 158.44
+    },
+    {
+      "actual": 106.0,
+      "predicted": 106.01
+    },
+    {
+      "actual": 181.0,
+      "predicted": 178.84
+    },
+    {
+      "actual": 90.0,
+      "predicted": 90.015
+    },
+    {
+      "actual": 103.0,
+      "predicted": 103.025
+    },
+    {
+      "actual": 164.0,
+      "predicted": 164.895
+    },
+    {
+      "actual": 84.0,
+      "predicted": 84.055
+    },
+    {
+      "actual": 248.0,
+      "predicted": 247.25
+    },
+    {
+      "actual": 146.0,
+      "predicted": 146.43
+    },
+    {
+      "actual": 100.0,
+      "predicted": 100.0
+    },
+    {
+      "actual": 146.0,
+      "predicted": 146.485
+    },
+    {
+      "actual": 174.0,
+      "predicted": 174.395
+    },
+    {
+      "actual": 130.0,
+      "predicted": 130.01
+    },
+    {
+      "actual": 126.0,
+      "predicted": 125.96
+    },
+    {
+      "actual": 60.0,
+      "predicted": 59.315
+    },
+    {
+      "actual": 86.0,
+      "predicted": 87.005
+    },
+    {
+      "actual": 51.0,
+      "predicted": 50.085
+    },
+    {
+      "actual": 107.0,
+      "predicted": 107.005
+    },
+    {
+      "actual": 114.0,
+      "predicted": 114.0
+    },
+    {
+      "actual": 171.0,
+      "predicted": 169.905
+    },
+    {
+      "actual": 135.0,
+      "predicted": 135.875
+    },
+    {
+      "actual": 58.0,
+      "predicted": 59.575
+    },
+    {
+      "actual": 115.0,
+      "predicted": 115.0
+    },
+    {
+      "actual": 74.0,
+      "predicted": 74.88
+    },
+    {
+      "actual": 208.0,
+      "predicted": 201.36
+    },
+    {
+      "actual": 110.0,
+      "predicted": 110.0
+    },
+    {
+      "actual": 111.0,
+      "predicted": 111.08
+    },
+    {
+      "actual": 88.0,
+      "predicted": 88.0
+    },
+    {
+      "actual": 121.0,
+      "predicted": 121.0
+    },
+    {
+      "actual": 107.0,
+      "predicted": 107.12
+    },
+    {
+      "actual": 104.0,
+      "predicted": 104.0
+    },
+    {
+      "actual": 132.0,
+      "predicted": 132.12
+    },
+    {
+      "actual": 75.0,
+      "predicted": 74.91
+    },
+    {
+      "actual": 124.0,
+      "predicted": 124.075
+    },
+    {
+      "actual": 97.0,
+      "predicted": 97.0
+    },
+    {
+      "actual": 126.0,
+      "predicted": 125.34
+    },
+    {
+      "actual": 100.0,
+      "predicted": 99.005
+    },
+    {
+      "actual": 77.0,
+      "predicted": 76.485
+    },
+    {
+      "actual": 60.0,
+      "predicted": 61.245
+    },
+    {
+      "actual": 177.0,
+      "predicted": 178.215
+    },
+    {
+      "actual": 163.0,
+      "predicted": 162.075
+    },
+    {
+      "actual": 67.0,
+      "predicted": 67.065
+    },
+    {
+      "actual": 157.0,
+      "predicted": 157.19
+    },
+    {
+      "actual": 76.0,
+      "predicted": 76.01
+    },
+    {
+      "actual": 216.0,
+      "predicted": 207.75
+    },
+    {
+      "actual": 136.0,
+      "predicted": 136.53
+    },
+    {
+      "actual": 77.0,
+      "predicted": 75.885
+    },
+    {
+      "actual": 92.0,
+      "predicted": 92.0
+    },
+    {
+      "actual": 104.0,
+      "predicted": 104.0
+    },
+    {
+      "actual": 94.0,
+      "predicted": 94.005
+    },
+    {
+      "actual": 128.0,
+      "predicted": 128.0
+    },
+    {
+      "actual": 96.0,
+      "predicted": 96.0
+    },
+    {
+      "actual": 121.0,
+      "predicted": 121.0
+    },
+    {
+      "actual": 101.0,
+      "predicted": 101.0
+    },
+    {
+      "actual": 57.0,
+      "predicted": 59.865
+    },
+    {
+      "actual": 112.0,
+      "predicted": 111.01
+    },
+    {
+      "actual": 119.0,
+      "predicted": 118.995
+    },
+    {
+      "actual": 166.0,
+      "predicted": 165.685
+    },
+    {
+      "actual": 111.0,
+      "predicted": 111.155
+    },
+    {
+      "actual": 93.0,
+      "predicted": 93.0
+    },
+    {
+      "actual": 108.0,
+      "predicted": 108.0
+    },
+    {
+      "actual": 129.0,
+      "predicted": 129.015
+    },
+    {
+      "actual": 134.0,
+      "predicted": 133.985
+    },
+    {
+      "actual": 148.0,
+      "predicted": 148.145
+    },
+    {
+      "actual": 71.0,
+      "predicted": 70.79
+    },
+    {
+      "actual": 190.0,
+      "predicted": 189.26
+    },
+    {
+      "actual": 99.0,
+      "predicted": 99.0
+    },
+    {
+      "actual": 117.0,
+      "predicted": 117.0
+    },
+    {
+      "actual": 69.0,
+      "predicted": 69.895
+    },
+    {
+      "actual": 249.0,
+      "predicted": 247.205
+    },
+    {
+      "actual": 156.0,
+      "predicted": 156.45
+    },
+    {
+      "actual": 85.0,
+      "predicted": 85.045
+    },
+    {
+      "actual": 103.0,
+      "predicted": 103.0
+    },
+    {
+      "actual": 108.0,
+      "predicted": 108.06
+    },
+    {
+      "actual": 58.0,
+      "predicted": 57.605
+    },
+    {
+      "actual": 55.0,
+      "predicted": 54.715
+    },
+    {
+      "actual": 182.0,
+      "predicted": 183.745
+    },
+    {
+      "actual": 160.0,
+      "predicted": 157.485
+    },
+    {
+      "actual": 84.0,
+      "predicted": 84.58
+    },
+    {
+      "actual": 89.0,
+      "predicted": 89.0
+    },
+    {
+      "actual": 127.0,
+      "predicted": 127.675
+    },
+    {
+      "actual": 94.0,
+      "predicted": 94.005
+    },
+    {
+      "actual": 259.0,
+      "predicted": 260.035
+    },
+    {
+      "actual": 58.0,
+      "predicted": 57.465
+    },
+    {
+      "actual": 58.0,
+      "predicted": 59.21
+    },
+    {
+      "actual": 63.0,
+      "predicted": 62.64
+    },
+    {
+      "actual": 73.0,
+      "predicted": 73.465
+    },
+    {
+      "actual": 72.0,
+      "predicted": 72.09
+    },
+    {
+      "actual": 123.0,
+      "predicted": 123.37
+    },
+    {
+      "actual": 236.0,
+      "predicted": 221.295
+    },
+    {
+      "actual": 134.0,
+      "predicted": 134.085
+    },
+    {
+      "actual": 109.0,
+      "predicted": 109.0
+    },
+    {
+      "actual": 92.0,
+      "predicted": 92.0
+    },
+    {
+      "actual": 173.0,
+      "predicted": 161.035
+    },
+    {
+      "actual": 146.0,
+      "predicted": 146.02
+    },
+    {
+      "actual": 106.0,
+      "predicted": 106.025
+    },
+    {
+      "actual": 56.0,
+      "predicted": 54.725
+    },
+    {
+      "actual": 83.0,
+      "predicted": 83.015
+    },
+    {
+      "actual": 143.0,
+      "predicted": 143.05
+    },
+    {
+      "actual": 99.0,
+      "predicted": 99.0
+    },
+    {
+      "actual": 121.0,
+      "predicted": 120.995
+    },
+    {
+      "actual": 115.0,
+      "predicted": 115.01
+    },
+    {
+      "actual": 74.0,
+      "predicted": 74.48
+    },
+    {
+      "actual": 154.0,
+      "predicted": 154.5
+    },
+    {
+      "actual": 68.0,
+      "predicted": 68.43
+    },
+    {
+      "actual": 94.0,
+      "predicted": 94.015
+    },
+    {
+      "actual": 74.0,
+      "predicted": 74.01
+    },
+    {
+      "actual": 83.0,
+      "predicted": 83.01
+    },
+    {
+      "actual": 114.0,
+      "predicted": 114.0
+    },
+    {
+      "actual": 105.0,
+      "predicted": 105.005
+    },
+    {
+      "actual": 136.0,
+      "predicted": 136.16
+    },
+    {
+      "actual": 74.0,
+      "predicted": 74.0
+    },
+    {
+      "actual": 151.0,
+      "predicted": 150.205
+    },
+    {
+      "actual": 92.0,
+      "predicted": 92.0
+    },
+    {
+      "actual": 141.0,
+      "predicted": 141.22
+    },
+    {
+      "actual": 67.0,
+      "predicted": 66.735
+    },
+    {
+      "actual": 81.0,
+      "predicted": 81.0
+    },
+    {
+      "actual": 110.0,
+      "predicted": 110.0
+    },
+    {
+      "actual": 111.0,
+      "predicted": 111.005
+    },
+    {
+      "actual": 100.0,
+      "predicted": 100.0
+    },
+    {
+      "actual": 83.0,
+      "predicted": 82.99
+    },
+    {
+      "actual": 167.0,
+      "predicted": 166.7
+    },
+    {
+      "actual": 111.0,
+      "predicted": 111.155
+    },
+    {
+      "actual": 182.0,
+      "predicted": 181.925
+    },
+    {
+      "actual": 71.0,
+      "predicted": 71.78
+    },
+    {
+      "actual": 94.0,
+      "predicted": 94.0
+    },
+    {
+      "actual": 72.0,
+      "predicted": 72.87
+    },
+    {
+      "actual": 145.0,
+      "predicted": 145.115
+    },
+    {
+      "actual": 124.0,
+      "predicted": 124.35
+    },
+    {
+      "actual": 53.0,
+      "predicted": 53.665
+    },
+    {
+      "actual": 115.0,
+      "predicted": 115.0
+    },
+    {
+      "actual": 103.0,
+      "predicted": 103.055
+    },
+    {
+      "actual": 114.0,
+      "predicted": 114.0
+    },
+    {
+      "actual": 131.0,
+      "predicted": 129.515
+    },
+    {
+      "actual": 80.0,
+      "predicted": 80.03
+    },
+    {
+      "actual": 69.0,
+      "predicted": 69.035
+    },
+    {
+      "actual": 103.0,
+      "predicted": 103.0
+    },
+    {
+      "actual": 57.0,
+      "predicted": 59.645
+    },
+    {
+      "actual": 125.0,
+      "predicted": 125.215
+    },
+    {
+      "actual": 112.0,
+      "predicted": 111.845
+    },
+    {
+      "actual": 125.0,
+      "predicted": 125.375
+    },
+    {
+      "actual": 109.0,
+      "predicted": 108.355
+    },
+    {
+      "actual": 91.0,
+      "predicted": 91.02
+    },
+    {
+      "actual": 68.0,
+      "predicted": 68.58
+    },
+    {
+      "actual": 104.0,
+      "predicted": 104.0
+    },
+    {
+      "actual": 110.0,
+      "predicted": 110.0
+    },
+    {
+      "actual": 105.0,
+      "predicted": 104.755
+    },
+    {
+      "actual": 110.0,
+      "predicted": 110.61
+    },
+    {
+      "actual": 163.0,
+      "predicted": 162.725
+    },
+    {
+      "actual": 132.0,
+      "predicted": 132.04
+    },
+    {
+      "actual": 108.0,
+      "predicted": 108.15
+    },
+    {
+      "actual": 77.0,
+      "predicted": 79.22
+    },
+    {
+      "actual": 64.0,
+      "predicted": 64.34
+    },
+    {
+      "actual": 112.0,
+      "predicted": 111.01
+    },
+    {
+      "actual": 129.0,
+      "predicted": 129.0
+    },
+    {
+      "actual": 228.0,
+      "predicted": 229.42
+    },
+    {
+      "actual": 159.0,
+      "predicted": 159.28
+    },
+    {
+      "actual": 127.0,
+      "predicted": 126.995
+    },
+    {
+      "actual": 99.0,
+      "predicted": 99.045
+    },
+    {
+      "actual": 98.0,
+      "predicted": 97.995
+    },
+    {
+      "actual": 104.0,
+      "predicted": 104.0
+    },
+    {
+      "actual": 135.0,
+      "predicted": 135.03
+    },
+    {
+      "actual": 108.0,
+      "predicted": 108.0
+    },
+    {
+      "actual": 112.0,
+      "predicted": 111.915
+    },
+    {
+      "actual": 108.0,
+      "predicted": 108.0
+    },
+    {
+      "actual": 61.0,
+      "predicted": 61.23
+    },
+    {
+      "actual": 112.0,
+      "predicted": 111.99
+    },
+    {
+      "actual": 81.0,
+      "predicted": 80.16
+    },
+    {
+      "actual": 63.0,
+      "predicted": 63.38
+    },
+    {
+      "actual": 76.0,
+      "predicted": 75.095
+    },
+    {
+      "actual": 82.0,
+      "predicted": 82.08
+    },
+    {
+      "actual": 112.0,
+      "predicted": 111.845
+    },
+    {
+      "actual": 102.0,
+      "predicted": 101.9
+    },
+    {
+      "actual": 110.0,
+      "predicted": 110.0
+    },
+    {
+      "actual": 127.0,
+      "predicted": 126.99
+    },
+    {
+      "actual": 106.0,
+      "predicted": 105.87
+    },
+    {
+      "actual": 98.0,
+      "predicted": 98.01
+    },
+    {
+      "actual": 106.0,
+      "predicted": 105.95
+    },
+    {
+      "actual": 93.0,
+      "predicted": 93.02
+    },
+    {
+      "actual": 80.0,
+      "predicted": 80.93
+    },
+    {
+      "actual": 161.0,
+      "predicted": 161.205
+    },
+    {
+      "actual": 109.0,
+      "predicted": 109.08
+    },
+    {
+      "actual": 66.0,
+      "predicted": 65.685
+    },
+    {
+      "actual": 99.0,
+      "predicted": 99.795
+    },
+    {
+      "actual": 131.0,
+      "predicted": 131.005
+    },
+    {
+      "actual": 199.0,
+      "predicted": 199.43
+    },
+    {
+      "actual": 83.0,
+      "predicted": 82.98
+    },
+    {
+      "actual": 110.0,
+      "predicted": 110.0
+    },
+    {
+      "actual": 128.0,
+      "predicted": 128.885
+    },
+    {
+      "actual": 110.0,
+      "predicted": 110.0
+    },
+    {
+      "actual": 115.0,
+      "predicted": 115.025
+    },
+    {
+      "actual": 140.0,
+      "predicted": 140.025
+    },
+    {
+      "actual": 83.0,
+      "predicted": 82.895
+    },
+    {
+      "actual": 115.0,
+      "predicted": 115.065
+    },
+    {
+      "actual": 125.0,
+      "predicted": 125.025
+    },
+    {
+      "actual": 97.0,
+      "predicted": 97.44
+    },
+    {
+      "actual": 88.0,
+      "predicted": 82.51
+    },
+    {
+      "actual": 73.0,
+      "predicted": 73.28
+    },
+    {
+      "actual": 142.0,
+      "predicted": 140.395
+    },
+    {
+      "actual": 184.0,
+      "predicted": 183.78
+    },
+    {
+      "actual": 158.0,
+      "predicted": 157.64
+    }
+  ],
+  "dataset": {
+    "rows": 2484,
+    "stations": 26,
+    "date_min": "2023-10-01",
+    "date_max": "2023-12-31"
+  },
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "train_rows": 1987,
+    "test_rows": 497
+  },
+  "versions": {
+    "python": "3.13.9",
+    "scikit_learn": "1.6.0"
+  },
+  "leakage_warning": "AQI_rolling_3 is a 3-observation trailing mean of the target and is part of the trained feature set. It is kept because the model was trained with it, but it makes the target partly visible to the model, so the reported R2 is optimistic and must not be read as forecasting skill."
+}
