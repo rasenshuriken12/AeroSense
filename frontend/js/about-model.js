@@ -268,10 +268,6 @@
     }
   }
 
-        renderDocs(metrics, info);
-        await Promise.all([renderForecastModel(), renderEngine()]);   // new line
-        icons();
-
 
   AS.views.model = {
     async render() {
@@ -283,6 +279,7 @@
         renderMetrics(metrics);
         renderCharts(metrics);
         renderDocs(metrics, info);
+        await Promise.allSettled([renderForecastModel(), renderEngine()]);
         icons();
       } catch (err) {
         AS.toast(err.message || "Model documentation failed", "error");
@@ -292,3 +289,4 @@
     },
   };
 })();
+

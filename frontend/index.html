@@ -608,6 +608,38 @@
             <header class="card__head"><div><h2>Technical information</h2><p>Versions and artifacts</p></div></header>
             <dl class="spec spec--wide" id="techSpec"></dl>
           </article>
+          <article class="card">
+            <header class="card__head">
+              <div><h2>Next-day forecasting model</h2>
+                <p>A separate estimator, because the one above cannot forecast</p></div>
+              <span class="chip chip--muted" id="forecastModelChip">—</span>
+            </header>
+            <div class="prose prose--tight" id="forecastModelDoc"></div>
+            <div class="table-wrap">
+              <table class="table" id="forecastMetricsTable">
+                <thead><tr><th>Model</th><th class="num">Val MAE</th><th class="num">Val R²</th><th class="num">Test MAE</th><th class="num">Test RMSE</th><th class="num">Test R²</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="note" id="forecastMetricsNote"></p>
+          </article>
+
+          <article class="card">
+            <header class="card__head">
+              <div><h2>CPCB calculation engine</h2>
+                <p>Rule-based sub-indices — no machine learning involved</p></div>
+              <span class="chip chip--muted" id="engineChip">—</span>
+            </header>
+            <div class="prose prose--tight" id="engineDoc"></div>
+            <div class="table-wrap">
+              <table class="table table--compact" id="breakpointTable">
+                <thead><tr><th>Pollutant</th><th>Averaging</th><th class="num">Good</th><th class="num">Moderate</th><th class="num">Poor</th><th class="num">Unhealthy</th><th class="num">Severe</th><th class="num">Hazardous</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="note" id="engineNote"></p>
+          </article>
+
         </div>
       </section>
 
