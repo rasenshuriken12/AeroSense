@@ -1,0 +1,141 @@
+{
+  "model_name": "Random Forest (forecast)",
+  "horizon_days": 1,
+  "experimental": true,
+  "results": {
+    "validation": {
+      "random_forest": {
+        "mae": 22.019,
+        "rmse": 29.798,
+        "mse": 887.896,
+        "r2": 0.3456
+      },
+      "persistence_baseline": {
+        "mae": 23.875,
+        "rmse": 33.091,
+        "mse": 1095.043,
+        "r2": 0.193
+      },
+      "rolling3_baseline": {
+        "mae": 26.297,
+        "rmse": 34.655,
+        "mse": 1200.936,
+        "r2": 0.1149
+      }
+    },
+    "test": {
+      "random_forest": {
+        "mae": 15.465,
+        "rmse": 22.857,
+        "mse": 522.449,
+        "r2": 0.6771
+      },
+      "persistence_baseline": {
+        "mae": 13.749,
+        "rmse": 19.552,
+        "mse": 382.268,
+        "r2": 0.7637
+      },
+      "rolling3_baseline": {
+        "mae": 18.344,
+        "rmse": 24.856,
+        "mse": 617.801,
+        "r2": 0.6182
+      }
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "aqi_lag1",
+      "importance": 0.5212
+    },
+    {
+      "feature": "pm10_lag1",
+      "importance": 0.1431
+    },
+    {
+      "feature": "pm25_lag1",
+      "importance": 0.0665
+    },
+    {
+      "feature": "so2_lag1",
+      "importance": 0.0409
+    },
+    {
+      "feature": "day_of_week",
+      "importance": 0.0406
+    },
+    {
+      "feature": "aqi_lag2",
+      "importance": 0.0361
+    },
+    {
+      "feature": "aqi_roll7",
+      "importance": 0.0343
+    },
+    {
+      "feature": "no2_lag1",
+      "importance": 0.0278
+    },
+    {
+      "feature": "noise_level_dba_lag1",
+      "importance": 0.023
+    },
+    {
+      "feature": "aqi_lag3",
+      "importance": 0.0228
+    },
+    {
+      "feature": "aqi_roll3",
+      "importance": 0.0215
+    },
+    {
+      "feature": "station_encoded",
+      "importance": 0.017
+    },
+    {
+      "feature": "month",
+      "importance": 0.0052
+    }
+  ],
+  "split": {
+    "method": "chronological",
+    "train": {
+      "from": "2023-10-08",
+      "to": "2023-12-05",
+      "rows": 1593
+    },
+    "validation": {
+      "from": "2023-12-06",
+      "to": "2023-12-18",
+      "rows": 351
+    },
+    "test": {
+      "from": "2023-12-19",
+      "to": "2023-12-31",
+      "rows": 351
+    }
+  },
+  "features": [
+    "aqi_lag1",
+    "aqi_lag2",
+    "aqi_lag3",
+    "aqi_roll3",
+    "aqi_roll7",
+    "pm25_lag1",
+    "pm10_lag1",
+    "no2_lag1",
+    "so2_lag1",
+    "noise_level_dba_lag1",
+    "station_encoded",
+    "day_of_week",
+    "month"
+  ],
+  "caveats": [
+    "Only 92 daily observations per station, and the test block is 11 days: the evaluation is thin.",
+    "One morning reading per station per day, so no hourly dynamics are modelled.",
+    "Features are limited to AQI history and the previous day's pollutant readings; meteorology (wind, mixing height, humidity) is absent, and it drives Mumbai's winter inversions.",
+    "The forecast is one day ahead only. Nothing here supports 24-72 hour horizons.",
+    "Training data covers a single winter quarter; monsoon and summer behaviour is unobserved."
+  ]
+}

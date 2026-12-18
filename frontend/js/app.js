@@ -84,8 +84,11 @@
     "data-quality": "data_quality",
     "model/info": "model_info",
     "model/metrics": "model_metrics",
+    "model/forecast-info": "forecast_info",
+    "aqi/breakpoints": "aqi_breakpoints",
     "predictions/history": "predictions_history",
   };
+
 
   function demoResponse(path) {
     const demo = window.AEROSENSE_DEMO;
@@ -231,7 +234,6 @@
     $("#pageTitle").textContent = meta.title;
     $("#pageSubtitle").textContent = meta.subtitle;
     document.title = `AeroSense — ${meta.title}`;
-    if (window.innerWidth <= 900) closeDrawer();
     const view = AS.views[id];
     if (view && typeof view.render === "function") {
       view.render().catch((err) => {
@@ -253,21 +255,39 @@
     $("#scrim").hidden = true;
   }
 
-  function initSidebar() {
-    const collapsed = localStorage.getItem("aerosense:collapsed") === "1";
-    if (collapsed) document.body.classList.add("is-collapsed");
-
-    $("#collapseBtn").addEventListener("click", () => {
-      document.body.classList.toggle("is-collapsed");
-      localStorage.setItem("aerosense:collapsed",
-        document.body.classList.contains("is-collapsed") ? "1" : "0");
-      setTimeout(() => { Object.values(AS.charts).forEach((c) => c.resize()); }, 260);
-    });
-    $("#menuBtn").addEventListener("click", openDrawer);
-    $("#sidebarClose").addEventListener("click", closeDrawer);
-    $("#scrim").addEventListener("click", closeDrawer);
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDrawer(); closeStations(); } });
+  function syncSidebarToggle() {
+    const btn = $("#sidebarToggle");
+    if (!btn) return;
+    const collapsed = document.body.classList.contains("is-collapsed");
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+    btn.title = collapsed ? "Expand" : "Collapse";
   }
+
+
+  function initSidebar() {
+    const stored = localStorage.getItem("aerosense:collapsed");
+    // phones start collapsed: there is no hamburger any more, the sidebar is
+    // always on screen and the top toggle expands it over the content
+    if (stored === "1" || (stored === null && window.innerWidth <= 900)) {
+      document.body.classList.add("is-collapsed");
+    }
+    syncSidebarToggle();
+
+    const toggle = $("#sidebarToggle");
+    if (toggle) {
+      toggle.addEventListener("click", () => {
+        document.body.classList.toggle("is-collapsed");
+        localStorage.setItem("aerosense:collapsed",
+          document.body.classList.contains("is-collapsed") ? "1" : "0");
+        syncSidebarToggle();
+        setTimeout(() => { Object.values(AS.charts).forEach((c) => c.resize()); }, 260);
+      });
+    }
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeStations(); });
+  }
+
+
 
   /* ─────────────────────────────── filters */
   function closeStations() {

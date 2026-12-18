@@ -192,6 +192,87 @@
     ]);
   }
 
+  async function renderForecastModel() {
+    try {
+      const info = await AS.api("/model/forecast-info");
+      if (!info.available) {
+        $("#forecastModelChip").textContent = "not built";
+        $("#forecastModelDoc").innerHTML = `<p class="note">${escapeHtml(info.reason)}</p>`;
+        return;
+      }
+      $("#forecastModelChip").textContent = `horizon ${info.horizon_days} day · experimental`;
+      $("#forecastModelDoc").innerHTML = `
+        <p><strong>Why a second model.</strong> The estimation model consumes same-day pollutant
+        readings and a trailing AQI mean, so it cannot produce a genuine next-day forecast.
+        This one is fitted separately on lagged AQI and the previous day's readings only.</p>
+        <p><strong>${escapeHtml(info.algorithm)}</strong> · ${escapeHtml(String(info.hyperparameters.n_estimators))} trees ·
+        ${info.features.length} features: <code>${info.features.map(escapeHtml).join("</code>, <code>")}</code></p>
+        <p><strong>Chronological split</strong> — train ${escapeHtml(info.split.train.from)} → ${escapeHtml(info.split.train.to)}
+        (${fmt(info.split.train.rows)} rows), validation ${escapeHtml(info.split.validation.from)} → ${escapeHtml(info.split.validation.to)}
+        (${fmt(info.split.validation.rows)}), test ${escapeHtml(info.split.test.from)} → ${escapeHtml(info.split.test.to)}
+        (${fmt(info.split.test.rows)}). No shuffling: the model is always scored on later dates than it trained on.</p>
+        <p><strong>Target.</strong> ${escapeHtml(info.target_definition)}.</p>`;
+
+      const r = info.results || {};
+      const row = (label, v, t) => `
+        <tr>
+          <td>${escapeHtml(label)}</td>
+          <td class="num">${v ? fmt(v.mae, 2) : "—"}</td>
+          <td class="num">${v ? fmt(v.r2, 3) : "—"}</td>
+          <td class="num">${t ? fmt(t.mae, 2) : "—"}</td>
+          <td class="num">${t ? fmt(t.rmse, 2) : "—"}</td>
+          <td class="num">${t ? fmt(t.r2, 3) : "—"}</td>
+        </tr>`;
+      $("#forecastMetricsTable tbody").innerHTML =
+        row("Random Forest (forecast)", r.validation && r.validation.random_forest, r.test && r.test.random_forest) +
+        row("Persistence — yesterday's AQI", r.validation && r.validation.persistence_baseline, r.test && r.test.persistence_baseline) +
+        row("3-day moving average", r.validation && r.validation.rolling3_baseline, r.test && r.test.rolling3_baseline);
+
+      const rf = r.test && r.test.random_forest;
+      const persist = r.test && r.test.persistence_baseline;
+      $("#forecastMetricsNote").textContent = (rf && persist)
+        ? (rf.mae > persist.mae
+            ? `On the held-out test block the forecaster's MAE (${fmt(rf.mae, 2)}) is worse than the previous-day baseline (${fmt(persist.mae, 2)}). The forecast is therefore labelled experimental and no accuracy claim is made.`
+            : `On the held-out test block the forecaster's MAE (${fmt(rf.mae, 2)}) is better than the previous-day baseline (${fmt(persist.mae, 2)}). The test block is only ${fmt(info.split.test.rows)} rows, so treat this as weak evidence.`)
+        : "Test metrics not available.";
+    } catch (err) {
+      $("#forecastModelChip").textContent = "unavailable";
+      $("#forecastModelDoc").innerHTML = `<p class="note">${escapeHtml(err.message || "Forecast model information unavailable.")}</p>`;
+    }
+  }
+
+  async function renderEngine() {
+    try {
+      const bp = await AS.api("/aqi/breakpoints");
+      const labels = ["Good", "Moderate", "Poor", "Unhealthy", "Severe", "Hazardous"];
+      const available = new Set(bp.available_in_dataset);
+      $("#engineChip").textContent = `${Object.keys(bp.pollutants).length} pollutants · ${available.size} in dataset`;
+      $("#engineDoc").innerHTML = `
+        <p>Concentrations are converted to CPCB sub-indices (2014 breakpoints, linear
+        interpolation within a band); the index is the maximum sub-index. This runs entirely
+        outside the ML path and never accepts noise.</p>
+        <p><strong>Partial index.</strong> The CPCB framework covers eight pollutants. This
+        dataset carries four (PM2.5, PM10, NO2, SO2), so results are a partial index, not the
+        official CPCB AQI.</p>
+        <p>A single morning reading is not a 24-hour average, which the CPCB bands assume.</p>`;
+      $("#breakpointTable tbody").innerHTML = Object.entries(bp.pollutants).map(([key, p]) => `
+        <tr${available.has(key) ? "" : ' style="opacity:.55"'}>
+          <td><strong>${escapeHtml(p.label)}</strong> <span class="mono">${escapeHtml(p.unit)}</span>${available.has(key) ? "" : ' <span class="chip chip--muted">absent</span>'}</td>
+          <td>${escapeHtml(p.averaging)}</td>
+          ${p.bands.map((b) => `<td class="num">${b[1]}</td>`).join("")}
+        </tr>`).join("");
+      $("#engineNote").textContent = "Upper concentration bound of each band. Rows dimmed are pollutants the dataset does not contain, so they never contribute to a calculated index here. Category labels: " + labels.join(", ") + ".";
+    } catch (err) {
+      $("#engineChip").textContent = "unavailable";
+      $("#engineDoc").innerHTML = `<p class="note">${escapeHtml(err.message || "Engine information unavailable.")}</p>`;
+    }
+  }
+
+        renderDocs(metrics, info);
+        await Promise.all([renderForecastModel(), renderEngine()]);   // new line
+        icons();
+
+
   AS.views.model = {
     async render() {
       AS.loading(true);

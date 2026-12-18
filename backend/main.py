@@ -24,6 +24,7 @@ from ml.model_loader import ModelUnavailable, load_bundle  # noqa: E402
 from routes import analytics as analytics_routes  # noqa: E402
 from routes import health as health_routes  # noqa: E402
 from routes import model as model_routes  # noqa: E402
+from routes import aqi as aqi_routes  # noqa: E402          # after the analytics import
 from services.datastore import get_store  # noqa: E402
 from utils import config  # noqa: E402
 from utils.logging_conf import configure  # noqa: E402
@@ -64,6 +65,7 @@ app.add_middleware(
 app.include_router(health_routes.router, prefix="/api")
 app.include_router(analytics_routes.router, prefix="/api")
 app.include_router(model_routes.router, prefix="/api")
+app.include_router(aqi_routes.router, prefix="/api")        # after the model router
 
 
 @app.exception_handler(Exception)

@@ -51,6 +51,61 @@ def stations_latest(f: dict = Depends(parse_filters)) -> dict:
             "selection_rule": "latest Timestamp_IST per Line / ID within the selected window"}
 
 
+@router.get("/stations/{station}/history")
+def station_history(station: str) -> dict:
+    """Every recorded observation for one station identity, in date order.
+
+    ``station`` accepts a Line / ID (``W-03``, ``C-03``) so the two Dadar
+    stations stay separate, or a station name for backwards compatibility.
+    """
+    store = get_store()
+    key = station.strip()
+    if key.upper() in set(store.df["Line_ID"].unique()):
+        df = store.df[store.df["Line_ID"] == key.upper()]
+    else:
+        df = store.df[store.df["Station_name"].str.lower() == key.lower()]
+    if df.empty:
+        raise HTTPException(status_code=404, detail=f"unknown station '{station}'")
+    df = df.sort_values("Timestamp_IST")
+
+    observations = [{
+        "date": r.Date.date().isoformat(),
+        "timestamp": r.Timestamp_IST.isoformat(),
+        "aqi": int(r.AQI_value),
+        "aqi_category": r.AQI_category,
+        "aqi_color": analytics.AQI_COLORS.get(r.AQI_category, "Grey"),
+        "pm25": round(float(r.PM25), 1),
+        "pm10": round(float(r.PM10), 1),
+        "no2": round(float(r.NO2), 1),
+        "so2": round(float(r.SO2), 1),
+        "noise": round(float(r.Noise_Level_dBA), 1),
+        "noise_category": r.Noise_Category,
+        # the model needs a trailing AQI mean, so a station's first day is not predictable
+        "predictable": i > 0,
+    } for i, r in enumerate(df.itertuples())]
+
+    hours = sorted({t.hour for t in df["Timestamp_IST"]})
+    first = df.iloc[0]
+    return {
+        "station": first["Station_name"],
+        "station_id": first["Line_ID"],
+        "station_ids": sorted(df["Line_ID"].unique().tolist()),
+        "stations": [{"id": r.Line_ID, "name": r.Station_name, "line": r.Line,
+                      "latitude": float(r.Latitude), "longitude": float(r.Longitude)}
+                     for r in df.groupby("Line_ID").head(1).itertuples()],
+        "line": first["Line"],
+        "latitude": float(first["Latitude"]),
+        "longitude": float(first["Longitude"]),
+        "count": len(observations),
+        "date_min": observations[0]["date"],
+        "date_max": observations[-1]["date"],
+        "observation_hours": hours,
+        "note": "One reading per day at this station's own reporting time; "
+                "no hourly series exists in the dataset.",
+        "observations": observations,
+    }
+
+
 @router.get("/observations/export")
 def observations_export(f: dict = Depends(parse_filters),
                         aqi_category: str | None = Query(None),

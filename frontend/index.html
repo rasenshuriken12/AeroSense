@@ -25,8 +25,10 @@
           <em>Environmental Intelligence</em>
         </span>
       </a>
-      <button class="icon-btn sidebar__close" id="sidebarClose" aria-label="Close navigation">
-        <i data-lucide="x"></i>
+      <button class="icon-btn sidebar__toggle" id="sidebarToggle"
+              aria-label="Collapse sidebar" aria-expanded="true" title="Collapse">
+        <span class="icon-when-expanded"><i data-lucide="panel-left-close"></i></span>
+        <span class="icon-when-collapsed"><i data-lucide="panel-left-open"></i></span>
       </button>
     </div>
 
@@ -50,9 +52,6 @@
           <span id="datasetStatusText">Connecting…</span>
         </div>
       </div>
-      <button class="collapse-btn" id="collapseBtn" aria-label="Collapse sidebar">
-        <i data-lucide="panel-left-close"></i><span>Collapse</span>
-      </button>
     </div>
   </aside>
   <div class="scrim" id="scrim" hidden></div>
@@ -60,7 +59,6 @@
   <!-- ─────────────────────────────────── workspace -->
   <div class="workspace">
     <header class="topbar">
-      <button class="icon-btn topbar__menu" id="menuBtn" aria-label="Open navigation"><i data-lucide="menu"></i></button>
       <div class="topbar__titles">
         <h1 id="pageTitle">Environmental Overview</h1>
         <p id="pageSubtitle">Understand air quality and noise pollution across Mumbai.</p>
@@ -272,62 +270,236 @@
 
       <!-- ───────────── predict -->
       <section class="view" data-view="predict" hidden>
-        <div class="predict-layout">
-          <article class="card">
-            <header class="card__head"><div><h2>Model inputs</h2><p>Same 14 features the model was trained on</p></div></header>
-            <form id="predictForm" class="form">
-              <div class="form__row">
-                <label class="field"><span>Station</span>
-                  <select id="pStation" required></select>
-                </label>
-                <label class="field"><span>Date (IST)</span>
-                  <input type="date" id="pDate" required />
-                </label>
-              </div>
-              <div class="form__grid">
-                <label class="field"><span>PM2.5 <em>µg/m³</em></span><input type="number" step="0.1" min="0" id="pPm25" required /></label>
-                <label class="field"><span>PM10 <em>µg/m³</em></span><input type="number" step="0.1" min="0" id="pPm10" required /></label>
-                <label class="field"><span>NO2 <em>µg/m³</em></span><input type="number" step="0.1" min="0" id="pNo2" required /></label>
-                <label class="field"><span>SO2 <em>µg/m³</em></span><input type="number" step="0.1" min="0" id="pSo2" required /></label>
-                <label class="field"><span>Noise <em>dB(A)</em></span><input type="number" step="0.1" min="0" max="140" id="pNoise" required /></label>
-                <label class="field"><span>Hour <em>optional</em></span><input type="number" min="0" max="23" id="pHour" placeholder="auto" /></label>
-              </div>
-              <details class="form__advanced">
-                <summary>Lag features (optional)</summary>
-                <p>Left blank, both are derived from this station's recorded history before the chosen date.</p>
-                <div class="form__grid">
-                  <label class="field"><span>AQI_rolling_3</span><input type="number" step="0.1" min="0" id="pAqiRoll" placeholder="from history" /></label>
-                  <label class="field"><span>PM25_rolling_3</span><input type="number" step="0.1" min="0" id="pPmRoll" placeholder="from history" /></label>
+
+        <div class="predict-head">
+          <div>
+            <h2 class="predict-head__title">Prediction workspace</h2>
+            <p class="predict-head__sub">Estimate a recorded observation, forecast tomorrow, or simulate a hypothetical scenario.</p>
+          </div>
+          <div class="predict-head__meta">
+            <span class="chip" id="modelStatus">Model: —</span>
+            <span class="chip chip--muted" id="coverageChip">Coverage: —</span>
+          </div>
+        </div>
+
+        <nav class="subtabs" id="predTabs" role="tablist">
+          <button data-panel="est" class="is-active" role="tab"><i data-lucide="scan-line"></i>AQI Estimation</button>
+          <button data-panel="fc" role="tab"><i data-lucide="calendar-clock"></i>Next-Day Forecast</button>
+          <button data-panel="sc" role="tab"><i data-lucide="sliders-horizontal"></i>Scenario Simulator</button>
+        </nav>
+
+        <!-- ───────────── A: estimation -->
+        <div class="pred-panel" data-panel="est">
+          <p class="panel-desc">Estimate air quality using available pollutant observations and the trained machine learning model.</p>
+
+          <div class="predict-layout">
+            <div class="predict-col">
+              <article class="card">
+                <header class="card__head">
+                  <div><h2>Recorded observation</h2>
+                    <p>Pick a station identity and a date from the dataset — values are read, never typed</p></div>
+                </header>
+                <div class="form__row">
+                  <label class="field"><span>Station</span><select id="estStation"></select></label>
+                  <label class="field"><span>Observation date</span><select id="estDate"></select></label>
                 </div>
-              </details>
-              <div class="form__actions">
-                <button class="btn btn--primary" type="submit"><i data-lucide="sparkles"></i>Run prediction</button>
-                <button class="btn btn--ghost" type="button" id="fillSample">Load a recorded observation</button>
+                <p class="obs-meta" id="estMeta">Loading station history…</p>
+                <div class="obs-grid" id="estObservation"></div>
+                <div class="form__actions">
+                  <button class="btn btn--primary" id="estRun"><i data-lucide="sparkles"></i>Estimate AQI</button>
+                  <button class="btn btn--ghost" id="estLatest"><i data-lucide="arrow-right-to-line"></i>Latest observation</button>
+                </div>
+              </article>
+
+              <article class="card">
+                <header class="card__head"><div><h2>What this model does</h2><p>Estimation, not forecasting</p></div></header>
+                <div class="prose prose--tight" id="estTaskBody"></div>
+              </article>
+            </div>
+
+            <div class="predict-result">
+              <article class="card result-card" id="estResultCard">
+                <div class="result-empty" id="estEmpty">
+                  <i data-lucide="gauge"></i>
+                  <h3>No estimate yet</h3>
+                  <p>Choose a station and date, then run the model to compare its estimate with the recorded AQI.</p>
+                </div>
+                <div class="result-body" id="estResult" hidden></div>
+              </article>
+
+              <article class="card">
+                <header class="card__head"><div><h2>Recent runs</h2><p>This session only</p></div></header>
+                <div class="table-wrap">
+                  <table class="table table--compact" id="historyTable">
+                    <thead><tr><th>Time</th><th>Station</th><th>Date</th><th class="num">Predicted</th><th class="num">Recorded</th><th class="num">Error</th></tr></thead>
+                    <tbody><tr><td colspan="6" class="empty-cell">No predictions yet</td></tr></tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="grid grid--2">
+            <article class="card card--chart">
+              <header class="card__head">
+                <div><h2>Historical AQI</h2><p id="estTrendCaption">Recorded AQI for the selected station</p></div>
+                <span class="chip" id="estTrendChip">—</span>
+              </header>
+              <div class="chart-box chart-box--tall"><canvas id="estTrend"></canvas></div>
+            </article>
+            <article class="card card--chart">
+              <header class="card__head">
+                <div><h2>Actual vs predicted</h2><p>Every observation of this station, fitted in-sample</p></div>
+                <span class="chip chip--muted" id="estFitChip">—</span>
+              </header>
+              <div class="chart-box chart-box--tall"><canvas id="estFit"></canvas></div>
+            </article>
+          </div>
+
+          <div class="grid grid--2">
+            <article class="card">
+              <header class="card__head"><div><h2>Pollutant trends</h2><p>Recorded concentrations, each in its own units</p></div></header>
+              <div class="spark-grid">
+                <div class="spark"><span class="spark__label">PM2.5 <em>µg/m³</em></span><canvas id="sparkPM25"></canvas></div>
+                <div class="spark"><span class="spark__label">PM10 <em>µg/m³</em></span><canvas id="sparkPM10"></canvas></div>
+                <div class="spark"><span class="spark__label">NO2 <em>µg/m³</em></span><canvas id="sparkNO2"></canvas></div>
+                <div class="spark"><span class="spark__label">SO2 <em>µg/m³</em></span><canvas id="sparkSO2"></canvas></div>
               </div>
-            </form>
+            </article>
+            <article class="card card--chart">
+              <header class="card__head"><div><h2>Prediction error distribution</h2>
+                <p>Signed error (predicted − recorded) per observation</p></div></header>
+              <div class="chart-box"><canvas id="estError"></canvas></div>
+              <p class="note" id="estErrorNote">—</p>
+            </article>
+          </div>
+
+          <article class="card card--chart">
+            <header class="card__head">
+              <div><h2>Station comparison</h2><p>Mean AQI per station; the current station is highlighted</p></div>
+            </header>
+            <div class="chart-box chart-box--tall"><canvas id="estCompare"></canvas></div>
+          </article>
+        </div>
+
+        <!-- ───────────── B: forecast -->
+        <div class="pred-panel" data-panel="fc" hidden>
+          <p class="panel-desc">Generate experimental next-day AQI forecasts using historical station observations.</p>
+
+          <div class="predict-layout">
+            <div class="predict-col">
+              <article class="card">
+                <header class="card__head">
+                  <div><h2>Forecast origin</h2>
+                    <p>The forecast is built only from observations up to and including this date</p></div>
+                </header>
+                <div class="form__row">
+                  <label class="field"><span>Station</span><select id="fcStation"></select></label>
+                  <label class="field"><span>Origin date</span><select id="fcOrigin"></select></label>
+                </div>
+                <p class="obs-meta" id="fcMeta">Loading station history…</p>
+                <div class="obs-grid" id="fcOriginObs"></div>
+                <div class="form__actions">
+                  <button class="btn btn--primary" id="fcRun"><i data-lucide="calendar-clock"></i>Forecast next day</button>
+                  <button class="btn btn--ghost" id="fcLatest"><i data-lucide="rotate-ccw"></i>Use latest</button>
+                </div>
+              </article>
+
+              <article class="card">
+                <header class="card__head"><div><h2>Experimental model</h2><p>Why this is separate from the estimation model</p></div></header>
+                <div class="prose prose--tight" id="fcModelBody"></div>
+              </article>
+            </div>
+
+            <div class="predict-result">
+              <article class="card result-card" id="fcResultCard">
+                <div class="result-empty" id="fcEmpty">
+                  <i data-lucide="calendar-clock"></i>
+                  <h3>No forecast yet</h3>
+                  <p>Choose a station and run the forecast to see the next-day estimate.</p>
+                </div>
+                <div class="result-body" id="fcResult" hidden></div>
+              </article>
+
+              <article class="card">
+                <header class="card__head"><div><h2>Evaluation</h2><p>Chronological split, scored on unseen later dates</p></div></header>
+                <div class="table-wrap">
+                  <table class="table table--compact" id="fcEvalTable">
+                    <thead><tr><th>Model</th><th class="num">Val MAE</th><th class="num">Test MAE</th><th class="num">Test RMSE</th><th class="num">Test R²</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <p class="note" id="fcEvalNote"></p>
+              </article>
+            </div>
+          </div>
+
+          <article class="card card--chart">
+            <header class="card__head">
+              <div><h2>History and forecast</h2><p>Solid line: recorded AQI. Dashed: the next-day forecast</p></div>
+              <span class="chip" id="fcChartChip">—</span>
+            </header>
+            <div class="chart-box chart-box--tall"><canvas id="fcChart"></canvas></div>
           </article>
 
-          <div class="predict-result">
-            <article class="card result-card" id="resultCard">
-              <div class="result-empty" id="resultEmpty">
-                <i data-lucide="gauge"></i>
-                <h3>No prediction yet</h3>
-                <p>Fill the inputs or load a recorded observation, then run the model.</p>
-              </div>
-              <div class="result-body" id="resultBody" hidden></div>
-            </article>
-            <article class="card">
-              <header class="card__head"><div><h2>Prediction history</h2><p>This session only</p></div></header>
-              <div class="table-wrap">
-                <table class="table table--compact" id="historyTable">
-                  <thead><tr><th>Time</th><th>Station</th><th>Date</th><th class="num">Predicted</th><th class="num">Actual</th></tr></thead>
-                  <tbody><tr><td colspan="5" class="empty-cell">No predictions yet</td></tr></tbody>
-                </table>
-              </div>
-            </article>
+          <article class="card">
+            <header class="card__head"><div><h2>Forecast limitations</h2><p>Read before using this number</p></div></header>
+            <div class="prose prose--tight" id="fcCaveats"></div>
+          </article>
+        </div>
+
+        <!-- ───────────── C: scenario -->
+        <div class="pred-panel" data-panel="sc" hidden>
+          <p class="panel-desc">Explore how hypothetical changes in pollutant concentrations may affect estimated air quality.</p>
+
+          <div class="predict-layout">
+            <div class="predict-col">
+              <article class="card">
+                <header class="card__head">
+                  <div><h2>Baseline and scenario</h2>
+                    <p>Start from a recorded observation, then move the concentrations</p></div>
+                </header>
+                <div class="form__row">
+                  <label class="field"><span>Station</span><select id="scStation"></select></label>
+                  <label class="field"><span>Baseline date</span><select id="scDate"></select></label>
+                </div>
+                <div class="slider-list" id="scSliders"></div>
+                <div class="form__actions">
+                  <button class="btn btn--ghost" id="scReset"><i data-lucide="rotate-ccw"></i>Reset to recorded</button>
+                </div>
+              </article>
+
+              <article class="card">
+                <header class="card__head"><div><h2>How this is calculated</h2><p>CPCB sub-indices, no machine learning</p></div></header>
+                <div class="prose prose--tight" id="scMethod"></div>
+              </article>
+            </div>
+
+            <div class="predict-result">
+              <article class="card result-card" id="scResultCard">
+                <div class="result-empty" id="scEmpty">
+                  <i data-lucide="sliders-horizontal"></i>
+                  <h3>Scenario ready</h3>
+                  <p>Move a slider to recompute the CPCB index for the hypothetical concentrations.</p>
+                </div>
+                <div class="result-body" id="scResult" hidden></div>
+              </article>
+
+              <article class="card">
+                <header class="card__head"><div><h2>Sub-index breakdown</h2><p>Per pollutant, base versus scenario</p></div></header>
+                <div class="table-wrap">
+                  <table class="table table--compact" id="scTable">
+                    <thead><tr><th>Pollutant</th><th class="num">Base</th><th class="num">Scenario</th><th class="num">Sub-index base</th><th class="num">Sub-index scenario</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <p class="note" id="scNote"></p>
+              </article>
+            </div>
           </div>
         </div>
       </section>
+
 
       <!-- ───────────── data explorer -->
       <section class="view" data-view="data" hidden>

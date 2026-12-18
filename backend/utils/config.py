@@ -10,6 +10,7 @@ DATA_PATH = Path(os.getenv("AEROSENSE_DATA", ROOT / "data" / "processed" / "mumb
 RAW_PATH = Path(os.getenv("AEROSENSE_RAW_DATA", ROOT / "data" / "raw" / "Mumbai_AQI_Noise_Dataset.csv"))
 MODELS_DIR = Path(os.getenv("AEROSENSE_MODELS", ROOT / "models"))
 METRICS_PATH = Path(os.getenv("AEROSENSE_METRICS", ROOT / "reports" / "metrics.json"))
+FORECAST_METRICS_PATH = Path(os.getenv("AEROSENSE_FORECAST_METRICS", ROOT / "reports" / "forecast_metrics.json"))
 FRONTEND_DIR = Path(os.getenv("AEROSENSE_FRONTEND", ROOT / "frontend"))
 
 APP_NAME = "AeroSense API"

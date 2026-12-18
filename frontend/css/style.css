@@ -150,24 +150,33 @@ body.is-collapsed .sidebar { width: var(--sidebar-w-collapsed); }
 .status-card__dot[data-state="loading"] { background: var(--accent); animation: pulse 1.4s infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 
-.collapse-btn {
-  display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 8px 11px; border: 0; border-radius: 9px;
-  background: transparent; color: rgba(242, 246, 243, .55); font-size: 12.5px;
+/* single collapse / expand control, top of the sidebar */
+.sidebar__toggle {
+  background: transparent;
+  border-color: rgba(255, 255, 255, .12);
+  color: rgba(242, 246, 243, .6);
 }
-.collapse-btn:hover { background: rgba(255, 255, 255, .05); color: #fff; }
-.collapse-btn svg { width: 16px; height: 16px; }
+.sidebar__toggle:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--sidebar);
+}
+.sidebar__toggle .icon-when-expanded,
+.sidebar__toggle .icon-when-collapsed { display: grid; place-items: center; }
+.sidebar__toggle .icon-when-collapsed { display: none; }
+body.is-collapsed .sidebar__toggle .icon-when-expanded { display: none; }
+body.is-collapsed .sidebar__toggle .icon-when-collapsed { display: grid; }
 
 body.is-collapsed .brand__text,
 body.is-collapsed .nav__item span,
 body.is-collapsed .nav__label,
-body.is-collapsed .status-card div,
-body.is-collapsed .collapse-btn span { display: none; }
+body.is-collapsed .status-card div { display: none; }
+
 body.is-collapsed .nav__item { justify-content: center; padding: 11px 0; }
-body.is-collapsed .sidebar__head { justify-content: center; padding: 20px 0 16px; }
+body.is-collapsed .brand { display: none; }
+body.is-collapsed .sidebar__head { justify-content: center; padding: 18px 0 14px; }
 body.is-collapsed .status-card { justify-content: center; padding: 10px 0; }
-body.is-collapsed .collapse-btn { justify-content: center; }
-body.is-collapsed .collapse-btn svg { transform: rotate(180deg); }
+
 
 /* ───────────────────────────────── topbar */
 .topbar {
@@ -183,8 +192,6 @@ body.is-collapsed .collapse-btn svg { transform: rotate(180deg); }
 .topbar__titles h1 { font-size: 19px; letter-spacing: -.02em; }
 .topbar__titles p { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
 .topbar__actions { display: flex; align-items: center; gap: 10px; }
-.topbar__menu { display: none; }
-.sidebar__close { display: none; }
 
 .mode-badge {
   display: inline-flex; align-items: center; gap: 6px;

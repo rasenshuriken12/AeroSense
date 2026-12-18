@@ -21,22 +21,16 @@
 }
 
 @media (max-width: 900px) {
-  .sidebar { transform: translateX(-100%); width: var(--sidebar-w); }
-  body.nav-open .sidebar { transform: none; box-shadow: 0 0 60px rgba(0, 0, 0, .35); }
-  body.nav-open .scrim { display: block; }
-  .workspace { margin-left: 0 !important; }
-  .topbar__menu { display: grid; }
-  .sidebar__close { display: grid; }
-  body.is-collapsed .sidebar { width: var(--sidebar-w); }
-  body.is-collapsed .brand__text,
-  body.is-collapsed .nav__item span,
-  body.is-collapsed .nav__label,
-  body.is-collapsed .status-card div,
-  body.is-collapsed .collapse-btn span { display: revert; }
-  body.is-collapsed .nav__item { justify-content: flex-start; padding: 9px 11px; }
-  .collapse-btn { display: none; }
+  /* no hamburger: the rail is always visible, the top toggle expands it over the page */
+  .sidebar { transform: none; width: var(--sidebar-w-collapsed); }
+  body:not(.is-collapsed) .sidebar {
+    width: var(--sidebar-w);
+    box-shadow: 12px 0 40px -12px rgba(0, 0, 0, .45);
+  }
+  .workspace { margin-left: var(--sidebar-w-collapsed) !important; }
   #map { height: 420px; }
 }
+
 
 @media (max-width: 720px) {
   .topbar__titles h1 { font-size: 16.5px; }
